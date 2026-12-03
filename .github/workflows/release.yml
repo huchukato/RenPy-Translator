@@ -54,7 +54,6 @@ jobs:
           if [ "$RUNNER_OS" = "macOS" ]; then
             ARGS+=(--icon "img/logo.icns")
           elif [ "$RUNNER_OS" = "Windows" ]; then
-            uv run python -c "from PIL import Image; Image.open('img/logo.icns').save('img/logo.ico', sizes=[(256,256),(128,128),(64,64),(48,48),(32,32),(16,16)])"
             ARGS+=(--icon "img/logo.ico")
           fi
           uv run pyinstaller "${ARGS[@]}" translator_tool.py
