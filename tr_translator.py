@@ -44,13 +44,13 @@ except ImportError:
 
 
 OPENROUTER_FREE_MODELS = [
-    "google/gemma-2-9b-it:free",
-    "google/gemma-2-27b-it:free",
-    "meta-llama/llama-3-8b-instruct:free",
-    "mistralai/mistral-7b-instruct:free",
-    "mistralai/mistral-nemo:free",
-    "qwen/qwen-2-7b-instruct:free",
-    "deepseek/deepseek-chat-v3.1:free",
+    "openrouter/free",
+    "google/gemma-4-31b-it:free",
+    "google/gemma-4-26b-a4b-it:free",
+    "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+    "nvidia/nemotron-3.5-lightning:free",
+    "baidu/ernie-5.5-flash-preview:free",
+    "liquid/lfm-3-1.7b:free",
 ]
 
 LANG_NAMES = {
@@ -67,7 +67,7 @@ class TranslatorConfig:
     target_lang: str = "it"
     libre_endpoint: str = "http://localhost:5000"
     openrouter_api_key: str = ""
-    openrouter_model: str = "google/gemma-2-9b-it:free"
+    openrouter_model: str = "openrouter/free"
     llama_model_repo: str = "llmfan46/gemma-4-E4B-it-ultra-uncensored-heretic-GGUF"
     llama_model_file: str = ""
     preserve_names: bool = False
@@ -191,7 +191,7 @@ class Translator:
         elif b == "bing_ultra":
             return self._bing_ultra(texts, progress_cb, done_offset, total)
         elif b == "openrouter":
-            return self._openrouter(texts)
+            return self._openrouter(texts, progress_cb, done_offset, total)
         elif b == "llama":
             return self._llama(texts, log_cb)
         raise TranslationError(f"Backend sconosciuto: {b}")
@@ -216,6 +216,8 @@ class Translator:
     ]
     _MIRROR_BAN_TIME = 120    # secondi di ban dopo troppi errori
     _MIRROR_MAX_FAILS = 5     # errori prima del ban
+    _OPENROUTER_CHAR_LIMIT = 1500
+    _OPENROUTER_WORKERS = 4
     _TURBO_PROFILES = {
         "Safe": (2, 0.35),
         "Balanced": (4, 0.12),
@@ -722,33 +724,89 @@ class Translator:
         """Bing Ultra — alias di _bing_turbo per retrocompatibilita`."""
         return self._bing_turbo(texts, progress_cb, done_offset, total)
 
-    def _openrouter(self, texts: list[str]) -> list[str]:
+    def _openrouter(self, texts: list[str], progress_cb=None, done_offset=0, total=0) -> list[str]:
+        from concurrent.futures import ThreadPoolExecutor, as_completed
         src = LANG_NAMES.get(self.cfg.source_lang, self.cfg.source_lang)
         tgt = LANG_NAMES.get(self.cfg.target_lang, self.cfg.target_lang)
         headers = {"Content-Type": "application/json"}
         if self.cfg.openrouter_api_key:
             headers["Authorization"] = f"Bearer {self.cfg.openrouter_api_key}"
-        results = []
-        for text in texts:
-            try:
-                r = requests.post(
-                    "https://openrouter.ai/api/v1/chat/completions",
-                    headers=headers,
-                    json={
-                        "model": self.cfg.openrouter_model,
-                        "messages": [
-                            {"role": "system", "content": f"Translate from {src} to {tgt}. Only return the translation."},
-                            {"role": "user", "content": text}
-                        ],
-                        "max_tokens": 1000,
-                        "temperature": 0.3,
-                    },
-                    timeout=self.cfg.timeout_s
-                )
-                r.raise_for_status()
-                results.append(r.json()["choices"][0]["message"]["content"].strip())
-            except Exception:
-                results.append(text)
+        sep = "\n<<<SEP>>>\n"
+        results = [""] * len(texts)
+        done_count = [0]
+        lock = threading.Lock()
+
+        chunks: list[tuple[list[int], str]] = []
+        cur_idx: list[int] = []; cur_parts: list[str] = []; cur_len = 0
+        for i, text in enumerate(texts):
+            t = text.replace("<<<SEP>>>", "[SEP]")
+            needed = len(t) + (len(sep) if cur_parts else 0)
+            if cur_parts and cur_len + needed > self._OPENROUTER_CHAR_LIMIT:
+                chunks.append((cur_idx, sep.join(cur_parts)))
+                cur_idx = []; cur_parts = []; cur_len = 0
+            cur_idx.append(i); cur_parts.append(t); cur_len += needed
+        if cur_parts:
+            chunks.append((cur_idx, sep.join(cur_parts)))
+
+        def _call(prompt_text: str) -> str:
+            for attempt in range(4):
+                try:
+                    r = requests.post(
+                        "https://openrouter.ai/api/v1/chat/completions",
+                        headers=headers,
+                        json={
+                            "model": self.cfg.openrouter_model,
+                            "messages": [
+                                {"role": "system", "content": (
+                                    f"Translate from {src} to {tgt}. The input contains segments separated by "
+                                    "lines containing only <<<SEP>>>. Keep every <<<SEP>>> line exactly where it is "
+                                    "and only return the translated segments, nothing else."
+                                )},
+                                {"role": "user", "content": prompt_text},
+                            ],
+                            "max_tokens": 4000,
+                            "temperature": 0.2,
+                        },
+                        timeout=self.cfg.timeout_s,
+                    )
+                    if r.status_code == 429:
+                        time.sleep(min(5.0 * (2 ** attempt), 30.0))
+                        continue
+                    r.raise_for_status()
+                    return r.json()["choices"][0]["message"]["content"].strip()
+                except Exception:
+                    if attempt < 3:
+                        time.sleep(1.5 ** attempt)
+            return ""
+
+        def do_chunk(item):
+            _, (indices, chunk_text) = item
+            content = _call(chunk_text)
+            parts = [p.strip() for p in re.sub(r"\s*<<<SEP>>>\s*", sep, content).split(sep)] if content else []
+            if len(parts) != len(indices):
+                parts = []
+                for orig in chunk_text.split(sep):
+                    one = _call(orig)
+                    parts.append(one if one else orig)
+            return indices, parts
+
+        with ThreadPoolExecutor(max_workers=self._OPENROUTER_WORKERS) as ex:
+            futures = {ex.submit(do_chunk, item): item for item in enumerate(chunks)}
+            for fut in as_completed(futures):
+                if self.cancelled:
+                    ex.shutdown(wait=False, cancel_futures=True)
+                    raise TranslationError("Traduzione annullata.")
+                try:
+                    indices, parts = fut.result()
+                    for i, p in zip(indices, parts):
+                        if p:
+                            results[i] = p
+                    with lock:
+                        done_count[0] += len(indices)
+                        if progress_cb and total:
+                            progress_cb(min(done_count[0], total), total)
+                except Exception:
+                    pass
         return results
 
     def _llama(self, texts: list[str], log_cb=None) -> list[str]:
