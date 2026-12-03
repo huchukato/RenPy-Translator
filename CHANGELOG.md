@@ -18,6 +18,10 @@ Release history for Ren'Py Translator, listed from newest to oldest.
 - Bing Turbo/Ultra: more workers and parallel session init for faster starts.
 - Google Turbo now uses the `translate_a/single` JSON endpoint instead of `/m` HTML scraping (more resilient to rate limiting).
 
+### Fixed
+
+- `.rpa` re-extraction: a stale `.rpa.extracted` marker could skip extraction and delete the archive even when the extracted files were gone (e.g. after a game update), losing the game scripts. The marker now records the extracted file list and re-extracts when verification fails or the archive is newer.
+
 ## [2.3.4]
 
 ### Fixed

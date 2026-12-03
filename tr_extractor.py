@@ -4,6 +4,7 @@ Ren'Py Translator - Extractor Module
 Gestisce l'estrazione dei file .rpa e la decompilazione dei file .rpyc
 """
 
+import json
 import os
 import sys
 import subprocess
@@ -39,11 +40,26 @@ class TRExtractor:
     def _is_extracted(self, rpa_file):
         return self._rpa_marker(rpa_file).exists()
 
-    def _mark_extracted(self, rpa_file):
+    def _mark_extracted(self, rpa_file, files):
         try:
-            self._rpa_marker(rpa_file).touch()
+            self._rpa_marker(rpa_file).write_text(
+                json.dumps({"files": sorted(files)}))
         except Exception:
             pass
+
+    def _extraction_valid(self, rpa_file):
+        """True se il marker e' affidabile: l'archivio non e' stato
+        sostituito dopo l'estrazione e i file estratti esistono ancora."""
+        marker = self._rpa_marker(rpa_file)
+        try:
+            if rpa_file.stat().st_mtime > marker.stat().st_mtime:
+                return False
+            files = json.loads(marker.read_text()).get("files")
+        except Exception:
+            return False
+        if not files:
+            return False
+        return all((self.game_dir / rel).exists() for rel in files)
 
     def _file_snapshot(self):
         return {str(p.relative_to(self.game_dir)) for p in self.game_dir.rglob("*") if p.is_file()}
@@ -60,13 +76,15 @@ class TRExtractor:
                 progress_callback(i + 1, len(rpa_files))
 
             if self._is_extracted(rpa):
-                print(f"Già estratto, salto: {rpa.name}")
-                try:
-                    rpa.unlink()
-                    print(f"Rimosso .rpa già estratto: {rpa.name}")
-                except Exception as e:
-                    print(f"Avviso: impossibile rimuovere {rpa.name}: {e}")
-                continue
+                if self._extraction_valid(rpa):
+                    print(f"Già estratto, salto: {rpa.name}")
+                    try:
+                        rpa.unlink()
+                        print(f"Rimosso .rpa già estratto: {rpa.name}")
+                    except Exception as e:
+                        print(f"Avviso: impossibile rimuovere {rpa.name}: {e}")
+                    continue
+                print(f"Contenuto di {rpa.name} mancante o archivio aggiornato: riestraggo")
 
             print(f"Estrazione {rpa.name}...")
             try:
@@ -89,7 +107,7 @@ class TRExtractor:
 
             try:
                 rpa.unlink()
-                self._mark_extracted(rpa)
+                self._mark_extracted(rpa, new_files)
                 print(f"Estratto e rimosso: {rpa.name}")
             except Exception as e:
                 print(f"Avviso: impossibile rimuovere {rpa.name}: {e}")
