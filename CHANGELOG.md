@@ -2,6 +2,13 @@
 
 Release history for Ren'Py Translator, listed from newest to oldest.
 
+## [2.3.3]
+
+### Added
+
+- Native packages for macOS (DMG), Windows (ZIP) and Linux (TAR.GZ) — no Python installation required.
+- Automated releases via GitHub Actions.
+
 ## [2.3.2]
 
 Improves compatibility with games that store dialogue and interface text in Python data structures.
