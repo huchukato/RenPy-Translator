@@ -331,20 +331,14 @@ class Translator:
                 if delay:
                     time.sleep(delay)
                 ua = self._GT_UA_LIST[attempt % len(self._GT_UA_LIST)]
-                url = f"{mirror}?sl={src}&tl={tgt}&q={quote(chunk_text)}"
+                base = mirror[:-2] if mirror.endswith("/m") else mirror
+                url = f"{base}/translate_a/single?client=gtx&sl={src}&tl={tgt}&dt=t&q={quote(chunk_text)}"
                 client = session or requests
                 r = client.get(url, headers={"User-Agent": ua}, timeout=self.cfg.timeout_s)
                 is_429 = r.status_code == 429
                 r.raise_for_status()
-                # scraping HTML: classe result-container (endpoint /m)
-                m = re.search(r'class="(?:result-container|t0|gt-cd)"[^>]*>(.*?)</div>', r.text, re.DOTALL)
-                if not m:
-                    m = re.search(r'class="result-container">(.*?)</div>', r.text, re.DOTALL)
-                if not m:
-                    self._gt_mark_fail(mirror)
-                    mirror = self._gt_next_mirror()
-                    continue
-                translated = re.sub(r'<[^>]+>', '', m.group(1)).strip()
+                data = r.json()
+                translated = "".join(seg[0] for seg in data[0] if seg and seg[0]).strip()
                 if not translated:
                     self._gt_mark_fail(mirror)
                     mirror = self._gt_next_mirror()
