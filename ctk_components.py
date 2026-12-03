@@ -34,38 +34,38 @@ import customtkinter as ctk
 
 # ── Design tokens (match Figma Make / CTk dark theme) ─────────────────────────
 C = {
-    "bg":         "#212121",
-    "frame":      "#2b2b2b",
-    "widget":     "#343638",
-    "border":     "#565B5E",
-    "blue":       "#1F6AA5",
-    "blue_hover": "#144870",
-    "blue_bord":  "#144870",
-    "text":       "#DCE4EE",
-    "subtext":    "#8B9099",
-    "disabled":   "#4a4d50",
-    "dis_text":   "#6b7077",
-    "red":        "#C0392B",
-    "red_hover":  "#962d22",
-    "green":      "#2E7D32",
-    "green_hover":"#1B5E20",
-    "seg":        "#2b2b2b",
-    "seg_sel":    "#1F6AA5",
-    "switch_on":  "#1F6AA5",
-    "switch_off": "#565B5E",
-    "slider":     "#1F6AA5",
-    "progress":   "#1F6AA5",
+    "bg":         "#0e1f33",
+    "frame":      "#17293f",
+    "widget":     "#203851",
+    "border":     "#2f4f70",
+    "blue":       "#5fc99e",
+    "blue_hover": "#71dcb0",
+    "blue_bord":  "#5fc99e",
+    "text":       "#eef4f8",
+    "subtext":    "#90a9bf",
+    "disabled":   "#1d3247",
+    "dis_text":   "#5d7488",
+    "red":        "#cd5a55",
+    "red_hover":  "#b34a46",
+    "green":      "#4f9e7a",
+    "green_hover":"#418866",
+    "seg":        "#17293f",
+    "seg_sel":    "#5fc99e",
+    "switch_on":  "#5fc99e",
+    "switch_off": "#2f4f70",
+    "slider":     "#5fc99e",
+    "progress":   "#5fc99e",
 }
 
 _FONT_FAMILY = "Roboto"
 _FONT_SIZE   = 13
 _CORNER_R    = 8
-_BORDER_W    = 2
+_BORDER_W    = 1
 
 # variant -> (fg_color, hover_color, text_color, border_color)
 _BTN_VARIANTS = {
-    "blue":        (C["blue"],     C["blue_hover"], "#ffffff", C["blue_bord"]),
-    "transparent": ("transparent", "#3a3d40",       C["text"], C["border"]),
+    "blue":        (C["blue"],     C["blue_hover"], "#1a2433", C["blue_bord"]),
+    "transparent": ("transparent", "#24405a",       C["text"], C["border"]),
     "red":         (C["red"],      C["red_hover"],  "#ffffff", C["red_hover"]),
     "green":       (C["green"],    C["green_hover"],"#ffffff", C["green_hover"]),
     "disabled":    (C["disabled"], C["disabled"],   C["dis_text"], C["disabled"]),

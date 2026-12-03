@@ -70,7 +70,7 @@ class TranslatorConfig:
     openrouter_model: str = "openrouter/free"
     llama_model_repo: str = "llmfan46/gemma-4-E4B-it-ultra-uncensored-heretic-GGUF"
     llama_model_file: str = ""
-    preserve_names: bool = False
+    preserve_names: bool = True
     translate_menu: bool = False
     character_names: frozenset = frozenset()
     timeout_s: int = 30
@@ -596,9 +596,9 @@ class Translator:
             self.size = size
             self._lock = threading.Lock()
             endpoints = ["https://www.bing.com"] * size
-            self._sessions: list[Translator._BingSession] = [
-                Translator._BingSession(endpoints[i], i) for i in range(size)
-            ]
+            from concurrent.futures import ThreadPoolExecutor
+            with ThreadPoolExecutor(max_workers=min(size, 16)) as ex:
+                self._sessions = list(ex.map(lambda i: Translator._BingSession(endpoints[i], i), range(size)))
             self._next = 0
 
         def get_session(self) -> Translator._BingSession | None:
@@ -683,7 +683,7 @@ class Translator:
         import threading
         src, tgt = self.cfg.source_lang, self.cfg.target_lang
         workers, _ = self._turbo_profile()
-        workers = max(3, min(workers * 4, 32))
+        workers = max(6, min(workers * 6, 40))
         pool = self._BingPool(size=workers)
         chunks = self._bing_split_chunks(texts)
         results = list(texts)

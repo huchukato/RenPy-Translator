@@ -1,6 +1,6 @@
 # 🌐 Ren'Py Translator
 
-![RenPy Translator Logo](img/logo_512.png)
+![RenPy Translator](img/info.png)
 
 ![Python](https://img.shields.io/badge/Python-3.9%2B-blue?logo=python&logoColor=white)
 ![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey)
@@ -9,9 +9,9 @@
 [![🇮🇹 Italiano](https://img.shields.io/badge/🇮🇹-Italiano-green?style=flat-square)](README_it.md)
 
 
-> A universal GUI tool to automatically translate Ren'Py games — extracts scripts, detects dialogue and narration, and writes Ren'Py-compatible translation files (`tl/<lang>/`).
+> A universal GUI tool to automatically translate Ren'Py games — extracts scripts, detects dialogue and narration, and writes Ren'Py-compatible translation files (`tl/<lang>/`). Works with the latest Ren'Py SDK **8.6.2**.
 
-![Ren'Py Translator GUI](img/translator-gui.png)
+![Ren'Py Translator GUI](img/gui.png)
 
 **[Download the latest release](https://github.com/huchukato/RenPy-Translator/releases/latest)**
 
@@ -137,4 +137,4 @@ See [UPDATES.md](UPDATES.md) for the complete release history.
 - Tool by **[huchukato](https://f95zone.to/members/huchukato.11155677/)** (F95Zone)
 - UnRen Tools by **huchukato, goobdoob, jimmy5 & Sam**
 - rpatool by **[Shiz](https://codeberg.org/shiz/rpatool)**
-- unrpyc by **[CensoredUsername](https://github.com/CensoredUsername/unrpyc)**
+- unrpyc by **[CensoredUsername](https://github.com/CensoredUsername/unrpyc)**, updated by **huchukato** for Ren'Py 8.5/8.6 testsuite decompilation ([fork](https://github.com/huchukato/unrpyc))

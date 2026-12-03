@@ -7,6 +7,7 @@ import threading
 import json
 import os
 import sys
+import webbrowser
 from pathlib import Path
 import customtkinter as ctk
 from tkinter import filedialog, messagebox
@@ -40,7 +41,7 @@ except ImportError:
 # ─── Costanti ────────────────────────────────────────────────────────────────
 
 APP_TITLE = "Ren'Py Translator"
-VERSION   = "2.3.2"
+VERSION   = "2.3.5"
 SCRIPT_DIR = Path(__file__).parent
 SETTINGS_FILE = SCRIPT_DIR / "translator_settings.json"
 
@@ -330,6 +331,49 @@ class SettingsDialog(ctk.CTkToplevel):
         self.destroy()
 
 
+# ─── Info Dialog ─────────────────────────────────────────────────────────────
+class InfoDialog(ctk.CTkToplevel):
+    def __init__(self, parent):
+        super().__init__(parent)
+        self.parent = parent
+        self.title("Info")
+        self.resizable(False, False)
+        self.grab_set()
+        self.configure(fg_color=C["bg"])
+
+        banner_path = SCRIPT_DIR / "img" / "info.png"
+        if PIL_OK and banner_path.exists():
+            try:
+                self._banner = ctk.CTkImage(Image.open(banner_path), size=(640, 357))
+                ctk.CTkLabel(self, image=self._banner, text="", corner_radius=8).pack(padx=16, pady=(16, 8))
+            except Exception:
+                pass
+
+        CtkStyledLabel(self, text=f"{APP_TITLE} — v{VERSION}",
+                       font=ctk.CTkFont(size=15, weight="bold")).pack(pady=(6, 2))
+        CtkStyledLabel(self, text="Author: huchukato", sub=True).pack()
+        CtkStyledLabel(self, text="License: MIT", sub=True).pack()
+
+        url = "https://github.com/huchukato/RenPy-Translator"
+        link = CtkStyledLabel(self, text=url, sub=True)
+        link.pack(pady=4)
+        link.configure(cursor="hand2", text_color=C["blue"])
+        link.bind("<Button-1>", lambda e: webbrowser.open(url))
+
+        bmc_path = SCRIPT_DIR / "img" / "bmc-button.png"
+        if PIL_OK and bmc_path.exists():
+            try:
+                self._bmc = ctk.CTkImage(Image.open(bmc_path), size=(200, 56))
+                bmc = ctk.CTkLabel(self, image=self._bmc, text="", cursor="hand2")
+                bmc.pack(pady=6)
+                bmc.bind("<Button-1>", lambda e: webbrowser.open("https://buymeacoffee.com/huchukato"))
+            except Exception:
+                pass
+
+        CtkStyledButton(self, text="Close", variant="transparent", width=120,
+                        command=self.destroy).pack(pady=12)
+
+
 # ─── Main Window ─────────────────────────────────────────────────────────────
 class TranslatorApp(ctk.CTk):
     def __init__(self):
@@ -337,8 +381,8 @@ class TranslatorApp(ctk.CTk):
         self.title(APP_TITLE)
         screen_w = self.winfo_screenwidth()
         screen_h = self.winfo_screenheight()
-        w = int(screen_w * 0.9)
-        h = int(screen_h * 0.9)
+        w = int(screen_w * 0.7)
+        h = int(screen_h * 0.75)
         x = (screen_w - w) // 2
         y = (screen_h - h) // 2
         self.geometry(f"{w}x{h}+{x}+{y}")
@@ -475,17 +519,17 @@ class TranslatorApp(ctk.CTk):
         bottom.pack_propagate(False)
 
         self.btn_analyze_translate = CtkStyledButton(bottom, text=f"▶  {self.t('analyze_translate')}",
-                                                      variant="green", width=200,
+                                                      variant="blue", width=200,
                                                       command=self._analyze_translate, state="disabled")
         self.btn_analyze_translate.pack(side="left", padx=10, pady=10)
 
         self.btn_save_translation = CtkStyledButton(bottom, text=self.t("save_translation"),
-                                                     variant="blue", width=140, command=self._save_translation,
+                                                     variant="transparent", width=140, command=self._save_translation,
                                                      state="disabled")
         self.btn_save_translation.pack(side="left", padx=6, pady=10)
 
         self.btn_export = CtkStyledButton(bottom, text=self.t("export"),
-                                          variant="blue", width=110, command=self._export_tl,
+                                          variant="transparent", width=110, command=self._export_tl,
                                           state="disabled")
         self.btn_export.pack(side="left", padx=6, pady=10)
 
@@ -504,6 +548,8 @@ class TranslatorApp(ctk.CTk):
 
         CtkStyledButton(bottom, text=self.t("settings"), variant="transparent",
                         width=100, command=self._open_settings).pack(side="right", padx=10, pady=10)
+        CtkStyledButton(bottom, text="Info", variant="transparent",
+                        width=70, command=self._open_info).pack(side="right", pady=10)
 
         # ── Riga opzioni ─────────────────────────────────────────────────
         opts = CtkStyledFrame(self, fg_color=COLOR_PANEL, height=44, border_width=0)
@@ -513,7 +559,7 @@ class TranslatorApp(ctk.CTk):
         CtkStyledLabel(opts, text="Options:", sub=True,
                        font=ctk.CTkFont(size=11)).pack(side="left", padx=(12, 8), pady=10)
 
-        self.preserve_names_var = ctk.BooleanVar(value=self.settings.get("preserve_names", False))
+        self.preserve_names_var = ctk.BooleanVar(value=self.settings.get("preserve_names", True))
         CtkStyledSwitch(opts, text="Preserve names", variable=self.preserve_names_var,
                        command=self._on_option_change,
                        onvalue=True, offvalue=False).pack(side="left", padx=10, pady=8)
@@ -1322,6 +1368,9 @@ class TranslatorApp(ctk.CTk):
 
     def _open_settings(self):
         SettingsDialog(self)
+
+    def _open_info(self):
+        InfoDialog(self)
 
     def _load_settings(self):
         if SETTINGS_FILE.exists():

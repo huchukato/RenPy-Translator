@@ -2,6 +2,21 @@
 
 Release history for Ren'Py Translator, listed from newest to oldest.
 
+## [2.3.5]
+
+### Added
+
+- Ren'Py 8.5/8.6 testsuite decompilation (updated unrpyc — also works on the latest Ren'Py SDK 8.6.2).
+- Info dialog with banner, author/link and Buy Me a Coffee.
+- OpenRouter backend: `openrouter/free` router, parallel chunked requests, progress and 429 retry.
+
+### Changed
+
+- New UI theme aligned with the app icon (map blue + mint accent); clearer button hierarchy, smaller startup window, rounded panels.
+- Default translation profile is now Fast; Preserve names is on by default.
+- Bing Turbo/Ultra: more workers and parallel session init for faster starts.
+- Google Turbo now uses the `translate_a/single` JSON endpoint instead of `/m` HTML scraping (more resilient to rate limiting).
+
 ## [2.3.4]
 
 ### Fixed
