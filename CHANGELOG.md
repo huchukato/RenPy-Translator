@@ -8,6 +8,7 @@ Release history for Ren'Py Translator, listed from newest to oldest.
 
 - Default translation backend is now Google Turbo (Bing Turbo was unreliable).
 - Analysis no longer opens a second app window in packaged builds: rpatool/unrpyc now run through the app itself (`--run-script`) instead of relaunching the GUI (decompilation runs single-threaded in packaged builds).
+- Extraction archives (.rpa) are no longer deleted unless extraction actually produced files — the previous release could delete the archive without extracting it.
 
 ## [2.3.3]
 

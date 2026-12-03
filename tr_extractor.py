@@ -45,6 +45,9 @@ class TRExtractor:
         except Exception:
             pass
 
+    def _file_snapshot(self):
+        return {str(p.relative_to(self.game_dir)) for p in self.game_dir.rglob("*") if p.is_file()}
+
     def extract_rpa_files(self, progress_callback=None):
         rpa_files = list(self.game_dir.glob("*.rpa"))
         if not rpa_files:
@@ -67,6 +70,7 @@ class TRExtractor:
 
             print(f"Estrazione {rpa.name}...")
             try:
+                before = self._file_snapshot()
                 r = subprocess.run(
                     _python_cmd() + [str(rpatool), '-x', str(rpa), '-o', str(self.game_dir)],
                     capture_output=True, text=True
@@ -74,6 +78,11 @@ class TRExtractor:
                 if r.returncode != 0:
                     print(f"Errore: {r.stderr}")
                     return False
+                new_files = self._file_snapshot() - before
+                if not new_files:
+                    print(f"Estrazione senza risultati per {rpa.name}: archivio NON rimosso")
+                    return False
+                print(f"Estratti {len(new_files)} file da {rpa.name}")
             except Exception as e:
                 print(f"Errore estrazione: {e}")
                 return False

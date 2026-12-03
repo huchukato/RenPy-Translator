@@ -1416,5 +1416,8 @@ def _run_child_script():
 if __name__ == "__main__":
     if _run_child_script():
         sys.exit(0)
+    if getattr(sys, "frozen", False):
+        _log_path = Path.home() / ".renpy-translator.log"
+        sys.stdout = sys.stderr = open(_log_path, "w", encoding="utf-8")
     app = TranslatorApp()
     app.mainloop()
