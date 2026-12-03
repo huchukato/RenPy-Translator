@@ -1,8 +1,8 @@
-# Ren'Py Translator — Updates
+# Changelog
 
 Release history for Ren'Py Translator, listed from newest to oldest.
 
-## v2.3.2
+## [2.3.2]
 
 Improves compatibility with games that store dialogue and interface text in Python data structures.
 
@@ -13,7 +13,7 @@ Improves compatibility with games that store dialogue and interface text in Pyth
 - Escaped quotes and other Python string escapes are decoded before translation and safely escaped again when writing Ren'Py TL files.
 - Fixed games such as Risky Business, where most dynamic dialogue is registered through a `translation_hints.rpy` catalog instead of conventional Ren'Py dialogue statements.
 
-## v2.3.1
+## [2.3.1]
 
 Patch release focused on packaging reliability and language support.
 
@@ -25,7 +25,7 @@ Patch release focused on packaging reliability and language support.
 
 - Added Turkish (`tr`) as a supported source and target language across the GUI and translation backends.
 
-## v2.3.0
+## [2.3.0]
 
 Introduces a Figma-based GUI restyle and fixes walkthrough mod hint duplication.
 
@@ -45,7 +45,7 @@ Introduces a Figma-based GUI restyle and fixes walkthrough mod hint duplication.
 - `tr_writer.py::_wt_override_patch()` reimplements the mod's `MENUS` lookup and supports dynamic captions processed through `renpy.substitute()`.
 - Existing GUI functionality and event handlers were retained during the visual restyle.
 
-## v2.2.0
+## [2.2.0]
 
 Adds compatibility with third-party walkthrough mods and expands the build system to all platforms.
 
@@ -67,7 +67,7 @@ Adds compatibility with third-party walkthrough mods and expands the build syste
 - The walkthrough compatibility patch is generated as `game/renpy_translator_wt_patch.rpy`.
 - At startup it scans TL files, maps translated captions to their originals and wraps `get_override` with a translated-caption fallback.
 
-## v2.1.0
+## [2.1.0]
 
 Major interface and workflow update with faster and more reliable translation backends.
 
