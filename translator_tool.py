@@ -366,7 +366,7 @@ class TranslatorApp(ctk.CTk):
 
     def _build_ui(self):
         # Top bar
-        top = CtkStyledFrame(self, fg_color=COLOR_PANEL, height=80, corner_radius=0, border_width=0)
+        top = CtkStyledFrame(self, fg_color=COLOR_PANEL, height=80, border_width=0)
         top.pack(fill="x", padx=0, pady=0)
         top.pack_propagate(False)
 
@@ -409,7 +409,7 @@ class TranslatorApp(ctk.CTk):
         self.ui_lang_combo.pack()
 
         # Progress
-        prog_frame = CtkStyledFrame(self, fg_color=COLOR_PANEL, height=36, corner_radius=0, border_width=0)
+        prog_frame = CtkStyledFrame(self, fg_color=COLOR_PANEL, height=36, border_width=0)
         prog_frame.pack(fill="x", padx=0, pady=(2, 0))
         prog_frame.pack_propagate(False)
         self.progress = CtkStyledProgressBar(prog_frame, height=14)
@@ -420,7 +420,7 @@ class TranslatorApp(ctk.CTk):
         self.progress_label.pack(side="right", padx=12)
 
         # Filter + lang row
-        ctrl = CtkStyledFrame(self, fg_color=COLOR_PANEL, height=44, corner_radius=0, border_width=0)
+        ctrl = CtkStyledFrame(self, fg_color=COLOR_PANEL, height=44, border_width=0)
         ctrl.pack(fill="x", pady=(2, 0))
         ctrl.pack_propagate(False)
 
@@ -455,13 +455,13 @@ class TranslatorApp(ctk.CTk):
         self.backend_combo.pack(side="left", padx=4)
 
         CtkStyledLabel(ctrl, text="Profile:", sub=True).pack(side="left", padx=(12, 4))
-        self.profile_var = ctk.StringVar(value=self.settings.get("translation_profile", "Balanced"))
+        self.profile_var = ctk.StringVar(value=self.settings.get("translation_profile", "Fast"))
         self.profile_combo = CtkStyledComboBox(ctrl, values=["Safe", "Balanced", "Fast"], width=105,
                                              variable=self.profile_var, command=self._on_profile_change)
         self.profile_combo.pack(side="left", padx=4)
 
         # Tabs
-        self.tabs = CtkStyledTabview(self, fg_color=COLOR_PANEL, corner_radius=0, border_width=0)
+        self.tabs = CtkStyledTabview(self, fg_color=COLOR_PANEL, border_width=0)
         self.tabs.pack(fill="both", expand=True, padx=0, pady=(2, 0))
         self.tab_strings = self.tabs.add(self.t("strings_tab"))
         self.tab_log = self.tabs.add(self.t("log_tab"))
@@ -470,7 +470,7 @@ class TranslatorApp(ctk.CTk):
 
         # Bottom buttons
         # ── Riga comandi ─────────────────────────────────────────────────
-        bottom = CtkStyledFrame(self, fg_color=COLOR_PANEL, height=56, corner_radius=0, border_width=0)
+        bottom = CtkStyledFrame(self, fg_color=COLOR_PANEL, height=56, border_width=0)
         bottom.pack(fill="x", pady=(2, 0))
         bottom.pack_propagate(False)
 
@@ -506,7 +506,7 @@ class TranslatorApp(ctk.CTk):
                         width=100, command=self._open_settings).pack(side="right", padx=10, pady=10)
 
         # ── Riga opzioni ─────────────────────────────────────────────────
-        opts = CtkStyledFrame(self, fg_color=COLOR_PANEL, height=44, corner_radius=0, border_width=0)
+        opts = CtkStyledFrame(self, fg_color=COLOR_PANEL, height=44, border_width=0)
         opts.pack(fill="x")
         opts.pack_propagate(False)
 
@@ -525,7 +525,7 @@ class TranslatorApp(ctk.CTk):
 
     def _build_strings_tab(self):
         # Search bar
-        search_frame = CtkStyledFrame(self.tab_strings, fg_color=COLOR_PANEL, height=36, corner_radius=0, border_width=0)
+        search_frame = CtkStyledFrame(self.tab_strings, fg_color=COLOR_PANEL, height=36, border_width=0)
         search_frame.pack(fill="x", padx=8, pady=(8, 4))
         search_frame.pack_propagate(False)
         CtkStyledLabel(search_frame, text=self.t("search"), sub=True).pack(side="left", padx=(8, 4))
@@ -558,7 +558,7 @@ class TranslatorApp(ctk.CTk):
         self.table_frame.pack(fill="both", expand=True)
         self._build_table_header()
 
-        self.editor_frame = CtkStyledFrame(self.tab_strings, fg_color=COLOR_PANEL, height=160, corner_radius=0, border_width=0)
+        self.editor_frame = CtkStyledFrame(self.tab_strings, fg_color=COLOR_PANEL, height=160, border_width=0)
         self.editor_frame.pack(side="bottom", fill="x", padx=8, pady=8)
         self.editor_frame.pack_propagate(False)
 
@@ -580,10 +580,10 @@ class TranslatorApp(ctk.CTk):
 
     def _build_table_header(self):
         cols = [("", 40), ("#", 40), ("Kind", 80), ("Speaker", 100), ("Original", 320), ("Translation", 320), ("File", 140)]
-        header = ctk.CTkFrame(self.table_frame, fg_color=COLOR_ACCENT)
+        header = ctk.CTkFrame(self.table_frame, fg_color=COLOR_PANEL)
         header.pack(fill="x", pady=(0, 2))
         for text, width in cols:
-            ctk.CTkLabel(header, text=text, width=width,
+            ctk.CTkLabel(header, text=text, width=width, text_color=COLOR_SUBTEXT,
                          font=ctk.CTkFont(family="Roboto", weight="bold"), anchor="w").pack(side="left", padx=4, pady=4)
         self.table_rows_frame = ctk.CTkFrame(self.table_frame, fg_color="transparent")
         self.table_rows_frame.pack(fill="both", expand=True)
@@ -654,7 +654,7 @@ class TranslatorApp(ctk.CTk):
                     child.bind("<Button-1>", _make_click())
         # Pagination controls
         total_pages = max(1, (len(items) + self._page_size - 1) // self._page_size)
-        pag = CtkStyledFrame(self.table_rows_frame, fg_color=COLOR_PANEL, height=32, corner_radius=0, border_width=0)
+        pag = CtkStyledFrame(self.table_rows_frame, fg_color=COLOR_PANEL, height=32, border_width=0)
         pag.pack(fill="x", pady=(4, 0))
         pag.pack_propagate(False)
         CtkStyledButton(pag, text="◀", variant="transparent", width=36,
@@ -1418,6 +1418,6 @@ if __name__ == "__main__":
         sys.exit(0)
     if getattr(sys, "frozen", False):
         _log_path = Path.home() / ".renpy-translator.log"
-        sys.stdout = sys.stderr = open(_log_path, "w", encoding="utf-8")
+        sys.stdout = sys.stderr = open(_log_path, "w", buffering=1, encoding="utf-8")
     app = TranslatorApp()
     app.mainloop()

@@ -75,7 +75,7 @@ class TranslatorConfig:
     character_names: frozenset = frozenset()
     timeout_s: int = 30
     batch_size: int = 50
-    translation_profile: Literal["Safe", "Balanced", "Fast"] = "Balanced"
+    translation_profile: Literal["Safe", "Balanced", "Fast"] = "Fast"
 
 
 class TranslationError(RuntimeError):
@@ -282,6 +282,13 @@ class Translator:
                 time.sleep(wait)
             for h in self._mirror_health.values():
                 h["fails"] = 0; h["banned_until"] = 0.0
+            # tutti i mirror sono stati sbannati: azzera anche l'escalation,
+            # altrimenti il cooldown globale resta bloccato al massimo
+            with self._gt_lock:
+                self._gt_consecutive_429 = 0
+                self._gt_adaptive_delay = 0.0
+                self._gt_global_cooldown = 0.0
+            logger.warning("[google-turbo] tutti i mirror erano bannati: reset escalation e ripartenza")
             available = list(self._mirror_health.keys())
         return available[0]
 
@@ -296,8 +303,8 @@ class Translator:
         with self._gt_lock:
             if is_429:
                 self._gt_consecutive_429 += 1
-                self._gt_adaptive_delay = min(2.0, self._gt_adaptive_delay + 0.15)
-                wait = min(3.0 * (2 ** (self._gt_consecutive_429 - 1)), 30.0)
+                self._gt_adaptive_delay = min(1.0, self._gt_adaptive_delay + 0.1)
+                wait = min(2.0 * (2 ** (self._gt_consecutive_429 - 1)), 10.0)
                 self._gt_global_cooldown = time.time() + wait
             if mirror in self._mirror_health:
                 h = self._mirror_health[mirror]
