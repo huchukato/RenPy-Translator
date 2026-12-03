@@ -6,6 +6,7 @@ Ren'Py Translator - Main GUI
 import threading
 import json
 import os
+import sys
 from pathlib import Path
 import customtkinter as ctk
 from tkinter import filedialog, messagebox
@@ -447,8 +448,8 @@ class TranslatorApp(ctk.CTk):
         self.lang_combo.pack(side="left", padx=4)
 
         CtkStyledLabel(ctrl, text=self.t("backend"), sub=True).pack(side="left", padx=(16, 4))
-        saved_backend = self.settings.get("backend", "bing_ultra")
-        self.backend_var = ctk.StringVar(value=BACKEND_LABELS.get(saved_backend, "Bing Turbo"))
+        saved_backend = self.settings.get("backend", "google_turbo")
+        self.backend_var = ctk.StringVar(value=BACKEND_LABELS.get(saved_backend, "Google Turbo"))
         self.backend_combo = CtkStyledComboBox(ctrl, values=list(BACKENDS), width=140,
                                              variable=self.backend_var, command=self._on_backend_change)
         self.backend_combo.pack(side="left", padx=4)
@@ -1400,6 +1401,18 @@ class TranslatorApp(ctk.CTk):
 
 
 # ─── Entry point ─────────────────────────────────────────────────────────────
+def _run_child_script():
+    if len(sys.argv) > 2 and sys.argv[1] == "--run-script":
+        import runpy
+        script = sys.argv[2]
+        sys.argv = [script] + sys.argv[3:]
+        sys.path.insert(0, str(Path(script).resolve().parent))
+        runpy.run_path(script, run_name="__main__")
+        return True
+    return False
+
 if __name__ == "__main__":
+    if _run_child_script():
+        sys.exit(0)
     app = TranslatorApp()
     app.mainloop()

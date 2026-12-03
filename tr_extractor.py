@@ -10,6 +10,12 @@ import subprocess
 from pathlib import Path
 
 
+def _python_cmd():
+    if getattr(sys, "frozen", False):
+        return [sys.executable, "--run-script"]
+    return [sys.executable]
+
+
 class TRExtractor:
     def __init__(self, game_path):
         self.game_path = Path(game_path)
@@ -62,7 +68,7 @@ class TRExtractor:
             print(f"Estrazione {rpa.name}...")
             try:
                 r = subprocess.run(
-                    [sys.executable, str(rpatool), '-x', str(rpa), '-o', str(self.game_dir)],
+                    _python_cmd() + [str(rpatool), '-x', str(rpa), '-o', str(self.game_dir)],
                     capture_output=True, text=True
                 )
                 if r.returncode != 0:
@@ -104,7 +110,7 @@ class TRExtractor:
                 progress_callback(i + len(batch), len(rpyc_files))
             try:
                 r = subprocess.run(
-                    [sys.executable, str(unrpyc), '-c'] + [str(f) for f in batch],
+                    _python_cmd() + [str(unrpyc), '-c'] + [str(f) for f in batch],
                     capture_output=True, text=True, cwd=str(self.game_dir)
                 )
                 if r.returncode != 0:

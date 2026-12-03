@@ -2,6 +2,13 @@
 
 Release history for Ren'Py Translator, listed from newest to oldest.
 
+## [2.3.4]
+
+### Fixed
+
+- Default translation backend is now Google Turbo (Bing Turbo was unreliable).
+- Analysis no longer opens a second app window in packaged builds: rpatool/unrpyc now run through the app itself (`--run-script`) instead of relaunching the GUI.
+
 ## [2.3.3]
 
 ### Added
