@@ -257,6 +257,72 @@ UI_TEXTS = {
         "replace_all_replaced": "Reemplazado en {0} elementos.",
         "replace_all_no_matches": "No se encontraron coincidencias. Revisados {0} elementos en {1}.",
     },
+    "ru": {
+        "game_selection": "Выбор игры",
+        "game_selected": "Игра выбрана",
+        "no_game": "Игра не выбрана",
+        "btn_app": ".app",
+        "btn_folder": "Папка",
+        "strings_tab": "Строки",
+        "log_tab": "Лог",
+        "filter_all": "Все",
+        "filter_translated": "Переведённые",
+        "filter_untranslated": "Непереведённые",
+        "analyze_translate": "Анализ и перевод",
+        "save_translation": "Сохранить перевод",
+        "export": "Экспорт",
+        "save_edit": "Сохранить правку",
+        "edit_selected": "Редактировать выбранный перевод:",
+        "target_lang": "Целевой язык:",
+        "source_lang": "Исходный язык:",
+        "source_auto": "Авто",
+        "backend": "Бэкенд:",
+        "analyze": "Анализ игры",
+        "translate_all": "Перевести всё",
+        "translate_sel": "Перевести выбранное",
+        "save_tl": "Сохранить TL-файлы",
+        "settings": "Настройки",
+        "cancel": "Отмена",
+        "analysis_complete": "Анализ завершён: {} строк в {} файлах",
+        "translation_complete": "Перевод завершён: {}/{} строк",
+        "saved": "Сохранено файлов: {} в {}",
+        "error": "Ошибка",
+        "col_num": "#",
+        "col_kind": "Тип",
+        "col_speaker": "Персонаж",
+        "col_original": "Оригинал",
+        "col_translation": "Перевод",
+        "col_file": "Файл",
+        "filter": "Фильтр:",
+        "search": "Поиск:",
+        "search_placeholder": "Поиск строк...",
+        "search_original": "Оригинал",
+        "search_translation": "Перевод",
+        "search_both": "Оба",
+        "clear_cache": "Очистить кэш",
+        "clear_cache_title": "Очистка кэша",
+        "clear_cache_confirm": "Глобальный кэш переводов будет удалён. Действие необратимо. Продолжить?",
+        "clear_cache_done": "Кэш очищен: удалено файлов — {0}.",
+        "restore_backup": "Восстановить бэкап",
+        "restore_backup_title": "Восстановление бэкапа",
+        "restore_backup_confirm": "Оригинальные файлы перевода будут восстановлены из бэкапа. Действие необратимо. Продолжить?",
+        "restore_backup_done": "Бэкап восстановлен из {0}.",
+        "restore_backup_none": "Бэкап оригинала не найден.",
+        "select_all": "Выбрать всё",
+        "delete_row": "Удалить строку",
+        "replace_all": "Заменить всё",
+        "replace_all_title": "Заменить всё",
+        "replace_all_find": "Найти:",
+        "replace_all_replace": "Заменить на:",
+        "replace_all_case": "Учитывать регистр",
+        "replace_all_filtered": "Только в отфильтрованных",
+        "replace_all_scope": "Искать в:",
+        "replace_all_scope_original": "Оригинал",
+        "replace_all_scope_translation": "Перевод",
+        "replace_all_scope_both": "Оба",
+        "replace_all_replaced": "Заменено в {0} элементах.",
+        "replace_all_no_matches": "Совпадений не найдено. Проверено {0} элементов в {1}.",
+    },
 }
 
 # ─── Tema ────────────────────────────────────────────────────────────────────
@@ -441,11 +507,11 @@ class TranslatorApp(ctk.CTk):
         # Language selector
         lang_frame = ctk.CTkFrame(top, fg_color="transparent")
         lang_frame.pack(side="right", padx=12, pady=8, anchor="n")
-        lang_display = {"en": "English", "it": "Italiano", "es": "Español"}
+        lang_display = {"en": "English", "it": "Italiano", "es": "Español", "ru": "Русский"}
         self.ui_lang_var = ctk.StringVar(value=lang_display.get(self.lang, "English"))
         self.ui_lang_combo = CtkStyledComboBox(
             lang_frame,
-            values=["English", "Italiano", "Español"],
+            values=["English", "Italiano", "Español", "Русский"],
             width=120,
             variable=self.ui_lang_var,
             command=self._on_lang_change,
@@ -1416,7 +1482,7 @@ class TranslatorApp(ctk.CTk):
         self.progress_label.configure(text=text)
 
     def _on_lang_change(self, value: str):
-        mapping = {"English": "en", "Italiano": "it", "Español": "es"}
+        mapping = {"English": "en", "Italiano": "it", "Español": "es", "Русский": "ru"}
         self.lang = mapping.get(value, "en")
         self.settings["ui_lang"] = self.lang
         self._save_settings()
