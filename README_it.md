@@ -11,6 +11,7 @@
 ![GUI](https://img.shields.io/badge/GUI-customtkinter-green)
 ![Status](https://img.shields.io/badge/Status-Active-brightgreen)
 
+[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/S6S21U9QDE)
 > Uno strumento GUI universale per tradurre automaticamente i giochi Ren'Py — estrae gli script, rileva dialoghi e narrazione, e scrive i file di traduzione compatibili con Ren'Py (`tl/<lingua>/`). Compatibile con l'ultimo Ren'Py SDK **8.6.2**.
 
 ![Ren'Py Translator GUI](img/gui.png)

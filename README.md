@@ -8,6 +8,7 @@
 ![Status](https://img.shields.io/badge/Status-Active-brightgreen)
 [![🇮🇹 Italiano](https://img.shields.io/badge/🇮🇹-Italiano-green?style=flat-square)](README_it.md)
 
+[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/S6S21U9QDE)
 
 > A universal GUI tool to automatically translate Ren'Py games — extracts scripts, detects dialogue and narration, and writes Ren'Py-compatible translation files (`tl/<lang>/`). Works with the latest Ren'Py SDK **8.6.2**.
 
