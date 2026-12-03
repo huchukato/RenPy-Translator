@@ -9,6 +9,7 @@ Release history for Ren'Py Translator, listed from newest to oldest.
 - Ren'Py 8.5/8.6 testsuite decompilation (updated unrpyc — also works on the latest Ren'Py SDK 8.6.2).
 - Info dialog with banner, author/link and Buy Me a Coffee.
 - OpenRouter backend: `openrouter/free` router, parallel chunked requests, progress and 429 retry.
+- Russian UI language added — interface now in English, Italian, Spanish and Русский.
 
 ### Changed
 
